@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+*.pem
+*.key
+id_*
+auth.json
+.claude.json
+.ssh/
+home/.ssh/
+home/.claude.json
+home/.codex/auth.json
+home/.gitconfig.local
+.config/gh/hosts.yml
+home/.config/gh/
+# runtime state
+*.log
+*.sock
+history.jsonl
+sessions/
+session-snapshots/
+projects/
+.DS_Store

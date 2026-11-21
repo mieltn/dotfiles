@@ -1,0 +1,9 @@
+# Workstation notes
+
+- macOS, zsh, Oh My Zsh. Install Oh My Zsh before applying `.zshrc`. The login profile adds `~/.local/bin` and Docker Desktop's CLI directory to PATH. Put private environment variables in a separate untracked file, not in a captured shell profile.
+- Configure Git identity in `~/.gitconfig.local`. Use Secretive or your normal SSH setup for GitHub authentication. Account login, keys, and GitHub tokens are not restored by this repository.
+- Install [Claude Code](https://code.claude.com/docs/en/setup), [Codex](https://developers.openai.com/codex/cli), [Herdr](https://herdr.dev/), and [OMP](https://omp.sh/) following their installation instructions. Install Docker Desktop, Go, and VS Code separately as needed. `Brewfile` contains the other selected packages, not a full image of this machine.
+- Claude Code config includes model and appearance preferences only. To add code search separately, use `semble install --agent claude --type mcp` after installing Semble. Recreate account logins, MCP credentials and private plug-ins separately. Codex's snapshot is likewise a small settings template, not a replacement for its app-managed config.
+- For Herdr, use `herdr integration install claude`, `herdr integration install codex`, or `herdr integration install omp` for agents you installed; restart those agents to load integrations. Create workspaces manually; live layouts and agent sessions are intentionally excluded.
+- Terminal's Solarized Light profile stores the cream background and accessible text colors. Herdr's interface selects `solarized-light` separately. OMP uses its built-in `light` theme for dark and light detection so prompt text stays readable in this setup; change that mapping if switching to a dark terminal.
+- Run any local services (e.g. CLIProxyAPI) explicitly when needed. Re-create connections and secret-bearing configuration locally. Do not commit them, even to a private repository.

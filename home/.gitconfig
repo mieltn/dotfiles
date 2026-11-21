@@ -1,0 +1,7 @@
+[user]
+	name = Mikhail Eliutin
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+# email и прочее локальное лежит в ~/.gitconfig.local (не в репо)
+[include]
+	path = ~/.gitconfig.local
