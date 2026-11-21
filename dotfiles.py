@@ -22,6 +22,7 @@ PORTABLE = {
     "omp": ".omp/agent/config.yml",
 }
 SNAPSHOTS = {name: ROOT / "home" / path for name, path in PORTABLE.items()}
+SNAPSHOTS["claude-mcp"] = ROOT / "mcp/claude-user.json"
 SNAPSHOTS["terminal"] = ROOT / "terminal/solarized-light.json"
 COLOR_FIELDS = ("background color", "normal text color", "bold text color", "cursor color")
 
@@ -48,7 +49,37 @@ def terminal_profile():
     return dict(zip(COLOR_FIELDS, (values[i:i + 3] for i in range(0, 12, 3))))
 
 
+def _claude_mcp_inventory():
+    servers = json.loads((HOME / ".claude.json").read_text()).get("mcpServers", {})
+    if not isinstance(servers, dict):
+        raise ValueError("expected a Claude user MCP server map")
+    inventory = {}
+    for name, config in servers.items():
+        if not isinstance(config, dict):
+            raise ValueError("expected a Claude MCP server object")
+        transport = config.get("type")
+        if transport is None and "command" in config:
+            transport = "stdio"
+        inventory[plain_name(name)] = transport if transport in ("stdio", "http", "sse") else "other"
+    return inventory
+
+
+def _mcp_changes(previous, current):
+    if not isinstance(previous, dict):
+        raise ValueError("expected an MCP inventory object")
+    changes = [f"added: {name} ({current[name]})" for name in sorted(current.keys() - previous.keys())]
+    changes.extend(f"removed: {name} ({previous[name]})" for name in sorted(previous.keys() - current.keys()))
+    changes.extend(
+        f"transport: {name}: {previous[name]} -> {current[name]}"
+        for name in sorted(current.keys() & previous.keys())
+        if current[name] != previous[name]
+    )
+    return changes
+
+
 def preference(name):
+    if name == "claude-mcp":
+        return json_text(_claude_mcp_inventory())
     if name == "terminal":
         return json_text(terminal_profile())
     if name == "omp":
@@ -86,12 +117,20 @@ def preference(name):
 
 def status():
     for name, path in SNAPSHOTS.items():
+        changes = []
         try:
             current = preference(name)
-            state = "same" if path.is_file() and path.read_text() == current else "different"
+            previous = path.read_text() if path.is_file() else None
+            if name == "claude-mcp":
+                changes = _mcp_changes(json.loads(previous) if previous is not None else {}, json.loads(current))
+                state = "different" if changes or previous is None else "same"
+            else:
+                state = "same" if previous == current else "different"
         except (ValueError, KeyError, OSError, subprocess.CalledProcessError):
             state = "unavailable"
         print(f"{state:12} {name}")
+        for change in changes:
+            print(f"  {change}")
 
 
 def packages():
