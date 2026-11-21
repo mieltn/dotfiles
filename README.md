@@ -21,9 +21,16 @@ uv run --no-project --python 3.13 dotfiles.py capture terminal
 git diff -- terminal/solarized-light.json
 ```
 
-Names: `zprofile`, `zshrc`, `claude`, `codex`, `herdr`, `omp`, `terminal`. Shell files are copied as text (the Docker CLI path is normalized to `$HOME`): check the diff for secrets or machine-specific paths. Agent settings use a small field allowlist; plug-ins, tokens, MCP credentials, project trust, and session state never get copied by capture. Keep SSH keys, histories, credentials, and custom overrides outside `home/`.
+Names: `zprofile`, `zshrc`, `claude`, `claude-mcp`, `codex`, `herdr`, `omp`, `terminal`. `status` shows added or removed Claude user MCP names and transport changes; `capture claude-mcp` saves only those names and transports to `mcp/claude-user.json`. Shell files are copied as text (the Docker CLI path is normalized to `$HOME`): check the diff for secrets or machine-specific paths. Agent settings use a small field allowlist; plug-ins, tokens, MCP credentials, project trust, and session state never get copied by capture. Keep SSH keys, histories, credentials, and custom overrides outside `home/`.
 
 For a scheduled check, run `status` and `packages` from a user LaunchAgent and write output to a local log. Use absolute paths for the checkout and `uv`, and give the job a PATH including Homebrew and `~/.local/bin`. A GUI prompt from Terminal can make `terminal` unavailable in a noninteractive check. Schedule reporting only; never schedule `capture`, `apply`, package upgrades, commits, or pushes.
+
+The local LaunchAgent `~/Library/LaunchAgents/local.mieltn.dotfiles-check.plist`, if installed, runs on the first day of every month at 11:00 local time. It sends a macOS notification and writes its report to `~/Library/Logs/dotfiles-check.log`. To run an installed job on demand:
+
+```sh
+launchctl kickstart "gui/$(id -u)/local.mieltn.dotfiles-check"
+open ~/Library/Logs/dotfiles-check.log
+```
 
 ## Restore on a new Mac
 

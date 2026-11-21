@@ -1,0 +1,7 @@
+{
+  "gandalf": "http",
+  "grafana": "stdio",
+  "playwright": "stdio",
+  "playwright-browser": "stdio",
+  "semble": "stdio"
+}
