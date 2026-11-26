@@ -7,11 +7,13 @@
 - For Herdr, use `herdr integration install claude`, `herdr integration install codex`, or `herdr integration install omp` for agents you installed; restart those agents to load integrations. Create workspaces manually; live layouts and agent sessions are intentionally excluded.
 - Terminal's Solarized Light profile stores the cream background and accessible text colors. Herdr's interface selects `solarized-light` separately. OMP uses its built-in `light` theme for dark and light detection so prompt text stays readable in this setup; change that mapping if switching to a dark terminal.
 - Run any local services (e.g. CLIProxyAPI) explicitly when needed. Re-create connections and secret-bearing configuration locally. Do not commit them, even to a private repository.
+- `Brewfile` installs the Vault CLI only. Choose a Vault endpoint and authentication method for the current organization outside this repository.
 
 ## Claude Code MCP inventory and restore
 
-[`mcp/claude-user.json`](mcp/claude-user.json) tracks user-level server names and transports only. It is not a deployable Claude config. The scan does not read nested project registrations as part of the inventory, and `apply` does not touch `~/.claude.json`.
+[`mcp/claude-user.json`](mcp/claude-user.json) tracks portable user-level server names and transports only. Review changes before committing an inventory capture: `status` also reports local user-level registrations that do not belong in personal dotfiles. The scan does not include nested project registrations, and `apply` does not touch `~/.claude.json`.
 
+- **Context7:** register the public OAuth endpoint with `claude mcp add --scope user --transport http context7 https://mcp.context7.com/mcp/oauth`, then sign in from Claude Code using `/mcp` → `context7` → **Authenticate**. OAuth state is not part of the snapshot.
 - **Playwright:** register the public pinned package with `claude mcp add --transport stdio --scope user playwright -- npx -y @playwright/mcp@0.0.86`. This is the portable base; add machine-specific flags and output paths on that machine rather than copying a browser profile or session.
 - **Playwright browser extension (`playwright-browser`):** the same pinned package runs with `--extension` and connects to an existing browser session. Recreate its extension setup and environment locally; do not copy browser state or connection credentials.
 - **Semble:** use the install command above.
