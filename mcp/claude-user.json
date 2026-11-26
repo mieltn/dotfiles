@@ -1,4 +1,5 @@
 {
+  "context7": "http",
   "gandalf": "http",
   "grafana": "stdio",
   "playwright": "stdio",

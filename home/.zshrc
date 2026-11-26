@@ -79,6 +79,9 @@ source $ZSH/oh-my-zsh.sh
 
 # User configuration
 
+# Go binaries (gopls etc.), needed by the Claude Code LSP plugin
+export PATH="$HOME/go/bin:$PATH"
+
 # export MANPATH="/usr/local/man:$MANPATH"
 
 # You may need to manually set your language environment
